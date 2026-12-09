@@ -109,7 +109,9 @@ struct FrostyOSSysdepTags :
     Peername,
     GetSockopt,
     SetSockopt,
-    Utimensat
+    Utimensat,
+    Pread,
+    Pwrite
 {};
 
 template<typename Tag>

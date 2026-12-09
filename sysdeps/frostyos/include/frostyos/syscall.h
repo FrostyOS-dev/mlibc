@@ -75,7 +75,9 @@
     SC(PEERNAME, peername) \
     SC(GETSOCKOPT, getsockopt) \
     SC(SETSOCKOPT, setsockopt) \
-    SC(UTIMENSAT, utimensat)
+    SC(UTIMENSAT, utimensat) \
+    SC(PREAD, pread) \
+    SC(PWRITE, pwrite)
 
 enum SystemCalls : uint64_t {
 #define ENUMERATE_CALL(u, l) SYSCALL_##u,

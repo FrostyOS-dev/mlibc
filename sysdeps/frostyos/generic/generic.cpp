@@ -87,6 +87,22 @@ namespace mlibc {
 		return 0;
 	}
 
+    int Sysdeps<Pread>::operator()(int fd, void* buf, size_t n, off_t off, ssize_t* bytes_read) {
+        long rc = syscall(SYSCALL_PREAD, fd, (uint64_t)buf, n, off);
+        if (rc < 0)
+            return -rc;
+		*bytes_read = rc;
+		return 0;
+    }
+
+    int Sysdeps<Pwrite>::operator()(int fd, const void* buf, size_t n, off_t off, ssize_t* bytes_written) {
+        long rc = syscall(SYSCALL_PWRITE, fd, (uint64_t)buf, n, off);
+        if (rc < 0)
+            return -rc;
+		*bytes_written = rc;
+		return 0;
+    }
+
 	int Sysdeps<Seek>::operator()(int fd, off_t offset, int whence, off_t *new_offset) {
 		off_t ret = syscall(SYSCALL_SEEK, fd, offset, whence);
         if (ret < 0)
