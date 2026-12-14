@@ -82,6 +82,7 @@ if not no_headers
 		'include/asm/key.h',
 		'include/asm/types.h',
 		'include/asm/video.h',
+		'include/asm/vmtest.h',
 		subdir: 'asm',
 		follow_symlinks: true,
 	)
