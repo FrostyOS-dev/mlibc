@@ -111,7 +111,10 @@ struct FrostyOSSysdepTags :
     SetSockopt,
     Utimensat,
     Pread,
-    Pwrite
+    Pwrite,
+    Tcflow,
+    Ptsname,
+    Unlockpt
 {};
 
 template<typename Tag>

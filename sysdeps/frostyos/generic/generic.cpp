@@ -680,13 +680,13 @@ namespace mlibc {
 
     int Sysdeps<Tcflush>::operator()(int fd, int queue) {
         int res;
-        return sysdep<Ioctl>(fd, TCFLSH, &queue, &res);
+        return sysdep<Ioctl>(fd, TCFLSH, (void*)(intptr_t)queue, &res);
     }
 
     int Sysdeps<Tcdrain>::operator()(int fd) {
         int res;
         int value = 0;
-        return sysdep<Ioctl>(fd, TCSBRK, &value, &res);
+        return sysdep<Ioctl>(fd, TCSBRK, (void*)(intptr_t)value, &res);
     }
 
     int Sysdeps<Sleep>::operator()(time_t* secs, long* nanos) {
@@ -838,5 +838,28 @@ namespace mlibc {
         if (rc < 0)
             return -rc;
         return 0;
+    }
+
+    int Sysdeps<Tcflow>::operator()(int fd, int action) {
+        return sysdep<Ioctl>(fd, TCXONC, (void*)(intptr_t)action, nullptr);
+    }
+
+#ifndef MLIBC_BUILDING_RTLD
+    int Sysdeps<Ptsname>::operator()(int fd, char* buffer, size_t length) {
+        int index;
+        int rc = sysdep<Ioctl>(fd, TIOCGPTN, &index, nullptr);
+		if (rc != 0)
+			return rc;
+
+		if((size_t)snprintf(buffer, length, "/dev/pts/%d", index) >= length)
+			return ERANGE;
+
+		return 0;
+    }
+#endif
+
+    int Sysdeps<Unlockpt>::operator()(int fd) {
+        int unlock = 0;
+        return sysdep<Ioctl>(fd, TIOCSPTLCK, &unlock, nullptr);
     }
 }
