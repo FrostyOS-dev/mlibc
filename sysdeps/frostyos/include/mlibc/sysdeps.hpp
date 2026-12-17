@@ -114,7 +114,8 @@ struct FrostyOSSysdepTags :
     Pwrite,
     Tcflow,
     Ptsname,
-    Unlockpt
+    Unlockpt,
+    Tcsendbreak
 {};
 
 template<typename Tag>

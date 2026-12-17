@@ -410,9 +410,23 @@ namespace mlibc {
         return sysdep<Ioctl>(fd, TCGETS, (void*)attr, &res);
     }
 
-    int Sysdeps<Tcsetattr>::operator()(int fd, int, const struct termios *attr) {
+    int Sysdeps<Tcsetattr>::operator()(int fd, int how, const struct termios *attr) {
+        int req;
+        switch (how) {
+        case TCSANOW:
+            req = TCSETS;
+            break;
+        case TCSADRAIN:
+            req = TCSETSW;
+            break;
+        case TCSAFLUSH:
+            req = TCSETSF;
+            break;
+        default:
+            return EINVAL;
+        }
         int res;
-        return sysdep<Ioctl>(fd, TCSETS, (void*)attr, &res);
+        return sysdep<Ioctl>(fd, req, (void*)attr, &res);
     }
 
     int Sysdeps<Stat>::operator()(mlibc::fsfd_target fsfdt, int fd, const char* path, int flags, struct stat* statbuf) {
@@ -841,13 +855,15 @@ namespace mlibc {
     }
 
     int Sysdeps<Tcflow>::operator()(int fd, int action) {
-        return sysdep<Ioctl>(fd, TCXONC, (void*)(intptr_t)action, nullptr);
+        int res;
+        return sysdep<Ioctl>(fd, TCXONC, (void*)(intptr_t)action, &res);
     }
 
 #ifndef MLIBC_BUILDING_RTLD
     int Sysdeps<Ptsname>::operator()(int fd, char* buffer, size_t length) {
         int index;
-        int rc = sysdep<Ioctl>(fd, TIOCGPTN, &index, nullptr);
+        int res;
+        int rc = sysdep<Ioctl>(fd, TIOCGPTN, &index, &res);
 		if (rc != 0)
 			return rc;
 
@@ -860,6 +876,12 @@ namespace mlibc {
 
     int Sysdeps<Unlockpt>::operator()(int fd) {
         int unlock = 0;
-        return sysdep<Ioctl>(fd, TIOCSPTLCK, &unlock, nullptr);
+        int res;
+        return sysdep<Ioctl>(fd, TIOCSPTLCK, &unlock, &res);
+    }
+
+    int Sysdeps<Tcsendbreak>::operator()(int fd, int dur) {
+        int res;
+        return sysdep<Ioctl>(fd, TCSBRK, (void*)(intptr_t)dur, &res);
     }
 }
